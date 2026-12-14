@@ -9,11 +9,19 @@ import {
   Stamp,
 } from 'lucide-react';
 import {
+  playClue,
+  playPaperFlip,
+  playPin,
+  playStamp,
+  playStringMatch,
+  playStringMiss,
+} from '../lib/audio';
+import {
   createEmptyProgress,
   loadCaseProgress,
   saveCaseProgress,
 } from '../lib/storage';
-import type { CardPosition, CaseFile, CaseProgress } from '../types/case';
+import type { CardPosition, CaseFile, CaseProgress, VoicePreference } from '../types/case';
 import { DocumentPaper } from './DocumentPaper';
 import { EvidenceBoard } from './EvidenceBoard';
 import { VerdictPanel } from './VerdictPanel';
@@ -22,6 +30,7 @@ type DeskTab = 'documents' | 'board' | 'verdict';
 
 interface InvestigationDeskProps {
   caseFile: CaseFile;
+  voicePreference: VoicePreference;
   onBack: () => void;
   onBackHome: () => void;
   onCaseSolved: (caseId: string, score: number, allCorrect: boolean) => void;
@@ -29,6 +38,7 @@ interface InvestigationDeskProps {
 
 export function InvestigationDesk({
   caseFile,
+  voicePreference,
   onBack,
   onBackHome,
   onCaseSolved,
@@ -58,6 +68,7 @@ export function InvestigationDesk({
       : caseFile.documents.filter((d) => d.suspectIds.includes(suspectFilter));
 
   const openDocument = (docId: string) => {
+    playPaperFlip();
     setActiveDocId(docId);
     setTab('documents');
     setProgress((prev) =>
@@ -68,6 +79,7 @@ export function InvestigationDesk({
   };
 
   const togglePin = (docId: string) => {
+    playPin();
     setProgress((prev) => {
       const pinned = prev.pinnedDocIds.includes(docId);
       return {
@@ -80,6 +92,7 @@ export function InvestigationDesk({
   };
 
   const pinAllDocuments = () => {
+    playPin();
     setProgress((prev) => ({
       ...prev,
       pinnedDocIds: caseFile.documents.map((d) => d.id),
@@ -87,6 +100,7 @@ export function InvestigationDesk({
   };
 
   const toggleClue = (clue: string) => {
+    playClue();
     setProgress((prev) => {
       const exists = prev.collectedClues.includes(clue);
       return {
@@ -140,6 +154,12 @@ export function InvestigationDesk({
           : prev.discoveredContradictionIds,
     }));
 
+    if (contradiction) {
+      playStringMatch();
+    } else {
+      playStringMiss();
+    }
+
     return {
       matched: Boolean(contradiction),
       alreadyExists: false,
@@ -192,6 +212,7 @@ export function InvestigationDesk({
     const rawScore = 100 + contradictionBonus - hintsUsed * 15 - wrongCount * 10;
     const finalScore = correctCount === 0 ? 0 : Math.max(10, rawScore);
     const allCorrect = correctCount === caseFile.questions.length;
+    playStamp(allCorrect);
 
     setProgress((prev) => ({
       ...prev,
@@ -381,6 +402,7 @@ export function InvestigationDesk({
                 suspects={caseFile.suspects}
                 isPinned={progress.pinnedDocIds.includes(activeDoc.id)}
                 collectedClues={progress.collectedClues}
+                voicePreference={voicePreference}
                 onTogglePin={() => togglePin(activeDoc.id)}
                 onToggleClue={toggleClue}
               />

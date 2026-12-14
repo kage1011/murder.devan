@@ -10,6 +10,7 @@ export const CASE_01: CaseFile = {
   difficulty: 2,
   estimatedMinutes: 25,
   status: 'open',
+  sceneImage: '/assets/lam-son-scene.jpg',
   hook: 'Đúng lúc ca sĩ bước lên câu điệp khúc cuối, toàn bộ phòng trà tối sầm. Ba mươi lăm phút sau, khi đèn sáng lại, cây đàn nguyệt khảm xà cừ đời 1928 trị giá hơn 500 triệu đã biến mất khỏi kho sau sân khấu.',
   victimSummary:
     'Chủ phòng trà Lê Minh Hào (62 tuổi) không nguy hiểm tính mạng nhưng bị va vào đầu khi chạy vào kiểm tra kho. Ông khẳng định không ai ngoài người trong quán biết cách ngắt điện riêng dãy hành lang sau.',

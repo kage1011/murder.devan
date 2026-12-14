@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { CaseBriefing } from './components/CaseBriefing';
 import { CaseHub } from './components/CaseHub';
+import { FeedbackModal } from './components/FeedbackModal';
 import { HeroSection } from './components/HeroSection';
 import { InvestigationDesk } from './components/InvestigationDesk';
+import { LeaderboardPage } from './components/LeaderboardPage';
 import { Navbar, type AppRoute } from './components/Navbar';
+import { SyncModal } from './components/SyncModal';
 import { ALL_CASES, CASE_01 } from './data/case01';
+import { loadMuted, saveMuted } from './lib/audio';
 import { loadProfile, saveProfile } from './lib/storage';
 import type { CaseFile, PlayerProfile } from './types/case';
 
@@ -30,6 +34,17 @@ export function App() {
   const [route, setRoute] = useState<AppRoute>('home');
   const [selectedCase, setSelectedCase] = useState<CaseFile>(CASE_01);
   const [profile, setProfile] = useState<PlayerProfile>(() => loadProfile());
+  const [muted, setMuted] = useState<boolean>(() => loadMuted());
+  const [showSync, setShowSync] = useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
+
+  const handleToggleMute = () => {
+    setMuted((prev) => {
+      const next = !prev;
+      saveMuted(next);
+      return next;
+    });
+  };
 
   const handleUpdateProfile = (patch: Partial<PlayerProfile>) => {
     setProfile((prev) => {
@@ -75,6 +90,9 @@ export function App() {
         route={route}
         onNavigate={handleNavigate}
         detectiveName={profile.name.trim()}
+        muted={muted}
+        onToggleMute={handleToggleMute}
+        onOpenSync={() => setShowSync(true)}
       />
 
       <main>
@@ -102,6 +120,7 @@ export function App() {
         {route === 'desk' && (
           <InvestigationDesk
             caseFile={selectedCase}
+            voicePreference={profile.voice}
             onBack={() => handleNavigate('briefing')}
             onBackHome={() => handleNavigate('home')}
             onCaseSolved={handleCaseSolved}
@@ -134,14 +153,56 @@ export function App() {
             </div>
           </section>
         )}
+        {route === 'leaderboard' && (
+          <LeaderboardPage
+            profile={profile}
+            onOpenCases={() => handleNavigate('cases')}
+          />
+        )}
       </main>
 
       <footer className="border-t border-white/10 bg-ink-950">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 font-mono text-[11px] text-mute">
           <p>HỒ SƠ ĐÊM · Mọi nhân vật và sự kiện đều là hư cấu.</p>
-          <p>Vite · React · TypeScript · Tailwind CSS</p>
+          <div className="flex flex-wrap items-center gap-4 uppercase tracking-widest">
+            <button
+              type="button"
+              onClick={() => handleNavigate('leaderboard')}
+              className="cursor-pointer transition hover:text-paper"
+            >
+              Xếp hạng
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowFeedback(true)}
+              className="cursor-pointer transition hover:text-paper"
+            >
+              Đánh giá & Góp ý
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowSync(true)}
+              className="cursor-pointer transition hover:text-paper"
+            >
+              Chuyển máy
+            </button>
+          </div>
         </div>
       </footer>
+
+      {showSync && (
+        <SyncModal
+          onClose={() => setShowSync(false)}
+          onRestored={(restored) => setProfile(restored)}
+        />
+      )}
+
+      {showFeedback && (
+        <FeedbackModal
+          defaultAuthor={profile.name}
+          onClose={() => setShowFeedback(false)}
+        />
+      )}
     </div>
   );
 }

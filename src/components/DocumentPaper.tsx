@@ -1,11 +1,22 @@
-import { BookmarkCheck, BookmarkPlus, Check, Pin, PinOff } from 'lucide-react';
-import type { DocumentItem, DocumentKind, Suspect } from '../types/case';
+import { useEffect, useState } from 'react';
+import {
+  BookmarkCheck,
+  BookmarkPlus,
+  Check,
+  Pin,
+  PinOff,
+  Square,
+  Volume2,
+} from 'lucide-react';
+import { speakText, stopSpeech } from '../lib/tts';
+import type { DocumentItem, DocumentKind, Suspect, VoicePreference } from '../types/case';
 
 interface DocumentPaperProps {
   doc: DocumentItem;
   suspects: Suspect[];
   isPinned: boolean;
   collectedClues: string[];
+  voicePreference: VoicePreference;
   onTogglePin: () => void;
   onToggleClue: (clue: string) => void;
 }
@@ -24,9 +35,37 @@ export function DocumentPaper({
   suspects,
   isPinned,
   collectedClues,
+  voicePreference,
   onTogglePin,
   onToggleClue,
 }: DocumentPaperProps) {
+  const [speaking, setSpeaking] = useState(false);
+
+  useEffect(() => {
+    stopSpeech();
+    setSpeaking(false);
+    return () => {
+      stopSpeech();
+    };
+  }, [doc.id]);
+
+  const handleToggleSpeech = () => {
+    if (speaking) {
+      stopSpeech();
+      setSpeaking(false);
+      return;
+    }
+
+    const fullText = [
+      doc.title,
+      ...(doc.messages ? doc.messages.map((m) => `${m.sender}: ${m.text}`) : []),
+      ...doc.body,
+    ].join('. ');
+
+    const started = speakText(fullText, voicePreference, () => setSpeaking(false), doc.audioUrl);
+    setSpeaking(started);
+  };
+
   const relatedSuspects = suspects.filter((s) => doc.suspectIds.includes(s.id));
 
   const paperTone =
@@ -53,18 +92,35 @@ export function DocumentPaper({
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={onTogglePin}
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition ${
-            isPinned
-              ? 'border-crimson-bright/60 bg-crimson/20 text-[#ffb4a8] hover:bg-crimson/30'
-              : 'border-brass/45 bg-brass/10 text-brass-light hover:bg-brass/20'
-          }`}
-        >
-          {isPinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
-          {isPinned ? 'Gỡ khỏi bảng dây đỏ' : 'Ghim lên bảng dây đỏ'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {voicePreference !== 'off' && (
+            <button
+              type="button"
+              onClick={handleToggleSpeech}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition ${
+                speaking
+                  ? 'border-amber-400/70 bg-amber-500/20 text-amber-200'
+                  : 'border-white/20 bg-ink-900/70 text-paper/80 hover:border-brass/50 hover:text-brass-light'
+              }`}
+            >
+              {speaking ? <Square className="size-3" /> : <Volume2 className="size-3.5" />}
+              {speaking ? 'Dừng đọc' : 'Nghe tài liệu'}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onTogglePin}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition ${
+              isPinned
+                ? 'border-crimson-bright/60 bg-crimson/20 text-[#ffb4a8] hover:bg-crimson/30'
+                : 'border-brass/45 bg-brass/10 text-brass-light hover:bg-brass/20'
+            }`}
+          >
+            {isPinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
+            {isPinned ? 'Gỡ khỏi bảng dây đỏ' : 'Ghim lên bảng dây đỏ'}
+          </button>
+        </div>
       </div>
 
       {/* Physical document sheet */}

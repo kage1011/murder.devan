@@ -1,6 +1,7 @@
 import { useState, type MouseEvent } from 'react';
 import { ArrowRight, FolderOpen, RotateCw, Volume2 } from 'lucide-react';
 import { getRankForReputation } from '../data/ranks';
+import { playCardFlip } from '../lib/audio';
 import type { PlayerProfile, VoicePreference } from '../types/case';
 
 interface HeroSectionProps {
@@ -48,7 +49,12 @@ export function HeroSection({
       {/* Background atmospheric layers */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 desk-surface"
+        className="pointer-events-none absolute inset-0 -z-20 bg-cover bg-center opacity-45"
+        style={{ backgroundImage: 'url(/assets/hero-desk.jpg)' }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-ink-950/92 via-ink-950/65 to-ink-950/82"
       />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 noir-grain" />
       <div
@@ -105,7 +111,10 @@ export function HeroSection({
           <div className="card-scene relative aspect-[1.72] w-full">
             <button
               type="button"
-              onClick={() => setFlipped((prev) => !prev)}
+              onClick={() => {
+                playCardFlip();
+                setFlipped((prev) => !prev);
+              }}
               aria-label="Lật xem mặt sau danh thiếp thám tử"
               className="card-inner relative block size-full cursor-pointer text-left"
               style={{ transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
@@ -188,7 +197,10 @@ export function HeroSection({
 
             <button
               type="button"
-              onClick={() => setFlipped((prev) => !prev)}
+              onClick={() => {
+                playCardFlip();
+                setFlipped((prev) => !prev);
+              }}
               className="mt-2 inline-flex cursor-pointer items-center gap-1.5 text-xs text-paper/55 transition hover:text-brass-light"
             >
               <RotateCw className="size-3" />

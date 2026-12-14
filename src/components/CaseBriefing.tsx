@@ -40,7 +40,28 @@ export function CaseBriefing({ caseFile, onBack, onStartInvestigation }: CaseBri
         </button>
 
         {/* Case header */}
-        <div className="dossier-panel mt-6 rounded-[8px] p-6 sm:p-8">
+        <div className="dossier-panel relative mt-6 overflow-hidden rounded-[8px]">
+          {caseFile.sceneImage && (
+            <div className="relative h-52 w-full overflow-hidden border-b border-white/10 sm:h-64">
+              <img
+                src={caseFile.sceneImage}
+                alt={caseFile.title}
+                onError={(e) => {
+                  e.currentTarget.parentElement?.classList.add('hidden');
+                }}
+                className="size-full object-cover object-center opacity-85"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#12151a] via-[#12151a]/45 to-transparent"
+              />
+              <span className="absolute bottom-3 left-6 font-mono text-[10px] uppercase tracking-[0.18em] text-brass-light/90">
+                Hiện trường · {caseFile.location}
+              </span>
+            </div>
+          )}
+
+          <div className="p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-brass-light">
               Hồ sơ {caseFile.number} · Sẵn sàng điều tra
@@ -83,6 +104,7 @@ export function CaseBriefing({ caseFile, onBack, onStartInvestigation }: CaseBri
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-paper/80">{caseFile.victimSummary}</p>
             </div>
+          </div>
           </div>
         </div>
 

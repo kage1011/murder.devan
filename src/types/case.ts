@@ -30,6 +30,7 @@ export interface DocumentItem {
   body: string[];
   clues: string[];
   messages?: ChatMessage[];
+  audioUrl?: string;
   suspectIds: string[];
 }
 
@@ -59,6 +60,7 @@ export interface CaseFile {
   difficulty: 1 | 2 | 3 | 4 | 5;
   estimatedMinutes: number;
   status: 'open' | 'locked';
+  sceneImage?: string;
   hook: string;
   victimSummary: string;
   suspects: Suspect[];
